@@ -1,0 +1,34 @@
+/* profil.component.css - STYLE MINIMAL */
+:host {
+  display: block;
+}
+
+/* Animation de chargement */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Transitions douces */
+.transition-colors {
+  transition: background-color 0.3s ease;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .lg\:col-span-2 {
+    grid-column: span 1;
+  }
+
+  .text-3xl {
+    font-size: 1.5rem;
+  }
+
+  .text-xl {
+    font-size: 1.25rem;
+  }
+}

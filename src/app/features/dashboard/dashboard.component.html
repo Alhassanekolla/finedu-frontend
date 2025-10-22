@@ -1,0 +1,162 @@
+<!-- dashboard.component.html - VERSION ULTRA-SIMPLE -->
+<div class="min-h-screen bg-gray-50 pb-20">
+  <!-- Headers -->
+
+
+
+
+  <app-header></app-header>
+  <app-mobile-header></app-mobile-header>
+  <app-bottom-nav></app-bottom-nav>
+
+  <main class="max-w-4xl mx-auto px-4 py-4">
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="flex justify-center items-center py-20">
+      <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600"></div>
+    </div>
+
+    <!-- Contenu Principal -->
+    <div *ngIf="!isLoading" class="space-y-6">
+
+      <!-- SECTION 1: ACCUEIL -->
+      <section class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200">
+        <div class="text-center">
+          <!-- Message de bienvenue -->
+          <h1 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
+            Bonjour {{userName}} ! 👋
+          </h1>
+
+          <!-- Progression principale -->
+          <div class="mb-6">
+            <div class="text-lg text-gray-600 mb-3">
+              Votre progression globale
+            </div>
+            <div class="text-4xl font-bold text-blue-600 mb-2">
+              {{getProgressPercentage()}}%
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-4">
+              <div class="bg-green-500 h-4 rounded-full transition-all duration-500"
+                   [style.width.%]="getProgressPercentage()"></div>
+            </div>
+          </div>
+
+          <!-- BOUTON PRINCIPAL -->
+          <button
+            (click)="continueLearning()"
+            class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition-colors shadow-lg">
+            <i class="fas fa-play mr-3"></i>
+            CONTINUER MON APPRENTISSAGE
+          </button>
+        </div>
+      </section>
+
+      <!-- SECTION 2: MES COURS EN COURS -->
+      <section *ngIf="continueCourses.length > 0" class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+          <i class="fas fa-play-circle text-blue-600 mr-3 text-2xl"></i>
+          Mes cours en cours
+        </h2>
+
+        <div class="space-y-4">
+          <div *ngFor="let course of continueCourses; trackBy: trackByCourseId"
+               class="flex items-center p-4 bg-blue-50 rounded-xl border border-blue-200">
+
+            <!-- Icône du cours -->
+            <div class="w-16 h-16 bg-blue-100 rounded-xl flex items-center justify-center mr-4">
+              <i [class]="getCourseIcon(course.category.name) + ' text-blue-600 text-xl'"></i>
+            </div>
+
+            <!-- Contenu -->
+            <div class="flex-1">
+              <h3 class="font-semibold text-gray-900 text-lg mb-1">{{course.title}}</h3>
+              <p class="text-gray-600 text-sm mb-2">{{course.progress}}% complété</p>
+              <div class="w-full bg-blue-200 rounded-full h-2">
+                <div class="bg-blue-600 h-2 rounded-full" [style.width.%]="course.progress"></div>
+              </div>
+            </div>
+
+            <!-- Bouton -->
+            <button
+              (click)="continueCourse(course.id)"
+              class="ml-4 bg-blue-600 text-white w-12 h-12 rounded-xl flex items-center justify-center hover:bg-blue-700 transition-colors">
+              <i class="fas fa-play"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: NOUVEAUX COURS -->
+      <section *ngIf="recommendedCourses.length > 0" class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+          <i class="fas fa-star text-yellow-500 mr-3 text-2xl"></i>
+          Nouveaux cours pour vous
+        </h2>
+
+        <div class="space-y-4">
+          <div *ngFor="let course of recommendedCourses; trackBy: trackByCourseId"
+               class="flex items-center p-4 bg-yellow-50 rounded-xl border border-yellow-200">
+
+            <!-- Icône du cours -->
+            <div class="w-16 h-16 bg-yellow-100 rounded-xl flex items-center justify-center mr-4">
+              <i [class]="getCourseIcon(course.category.name) + ' text-yellow-600 text-xl'"></i>
+            </div>
+
+            <!-- Contenu -->
+            <div class="flex-1">
+              <h3 class="font-semibold text-gray-900 text-lg mb-1">{{course.title}}</h3>
+              <p class="text-gray-600 text-sm">{{course.total_lessons}} leçons • {{course.estimated_duration}}min</p>
+            </div>
+
+            <!-- Bouton -->
+            <button
+              (click)="startCourse(course.id)"
+              class="ml-4 bg-yellow-600 text-white px-4 py-2 rounded-xl font-semibold hover:bg-yellow-700 transition-colors">
+              DÉMARRER
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: MES RÉCOMPENSES -->
+      <section *ngIf="recentBadges.length > 0" class="bg-white rounded-2xl p-6 shadow-lg border border-gray-200">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+          <i class="fas fa-trophy text-purple-600 mr-3 text-2xl"></i>
+          Mes récompenses
+        </h2>
+
+        <div class="grid grid-cols-3 gap-4">
+          <div *ngFor="let badge of recentBadges; trackBy: trackByBadgeId"
+               class="text-center p-4 bg-purple-50 rounded-xl border border-purple-200">
+
+            <!-- Icône du badge -->
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-2"
+                 [class]="getBadgeColorClass(badge.color)">
+              <i [class]="badge.icon + ' text-lg'"></i>
+            </div>
+
+            <!-- Titre -->
+            <h3 class="font-semibold text-gray-900 text-sm">{{badge.title}}</h3>
+          </div>
+        </div>
+      </section>
+
+      <!-- MESSAGE SI AUCUNE DONNÉE -->
+      <div *ngIf="continueCourses.length === 0 && recommendedCourses.length === 0"
+           class="text-center py-12 bg-white rounded-2xl shadow-lg border border-gray-200">
+
+        <i class="fas fa-graduation-cap text-6xl text-gray-300 mb-4"></i>
+        <h2 class="text-xl font-bold text-gray-900 mb-2">Bienvenue !</h2>
+        <p class="text-gray-600 mb-6">Commencez votre premier cours</p>
+
+        <button
+          (click)="router.navigate(['/app/courses'])"
+          class="bg-blue-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition-colors">
+          <i class="fas fa-book mr-2"></i>
+          VOIR TOUS LES COURS
+        </button>
+      </div>
+
+    </div>
+  </main>
+</div>

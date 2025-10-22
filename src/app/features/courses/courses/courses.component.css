@@ -1,0 +1,108 @@
+/* course-detail.component.css - STYLE RESPONSIVE */
+:host {
+  display: block;
+}
+
+/* Animations optimisées */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Transitions douces */
+.transition-all {
+  transition: all 0.2s ease;
+}
+
+.transition-colors {
+  transition: background-color 0.2s ease;
+}
+
+/* Ombres adaptatives */
+.shadow-lg {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Hover states optimisés pour mobile */
+@media (hover: hover) {
+  .hover\:shadow-xl:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  }
+
+  .hover\:border-blue-300:hover {
+    border-color: #93c5fd;
+  }
+
+  .hover\:bg-blue-50:hover {
+    background-color: #eff6ff;
+  }
+}
+
+/* Optimisations spécifiques mobile */
+@media (max-width: 640px) {
+  /* Réduction générale */
+  .text-3xl { font-size: 1.25rem; }
+  .text-2xl { font-size: 1.125rem; }
+  .text-xl { font-size: 1rem; }
+  .text-lg { font-size: 0.875rem; }
+  .text-base { font-size: 0.75rem; }
+  .text-sm { font-size: 0.625rem; }
+
+  /* Espacements réduits */
+  .p-8 { padding: 1rem; }
+  .p-6 { padding: 0.75rem; }
+  .p-4 { padding: 0.5rem; }
+
+  .space-y-8 > * + * { margin-top: 1rem; }
+  .space-y-6 > * + * { margin-top: 0.75rem; }
+
+  /* Boutons tactiles */
+  button {
+    min-height: 44px;
+  }
+}
+
+/* Optimisations tablette */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .text-3xl { font-size: 1.5rem; }
+  .text-2xl { font-size: 1.25rem; }
+
+  /* Layout tablette optimisé */
+  .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Support tactile amélioré */
+@media (hover: none) and (pointer: coarse) {
+  .group:active {
+    background-color: #eff6ff;
+    border-color: #93c5fd;
+  }
+}
+
+/* Performance mobile */
+@media (prefers-reduced-motion: reduce) {
+  .transition-all,
+  .transition-colors,
+  .animate-spin {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}
+
+/* Utilitaires texte */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

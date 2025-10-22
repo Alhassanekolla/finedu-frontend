@@ -1,0 +1,73 @@
+ :host {
+      display: block;
+    }
+
+    .animation-delay-2000 {
+      animation-delay: 2s;
+    }
+
+    .animation-delay-4000 {
+      animation-delay: 4s;
+    }
+
+    .hover\:shadow-3xl:hover {
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    }
+
+:host {
+  display: block;
+}
+
+/* Animation pour le bouton actif dans la bottom nav */
+button[class*="text-blue-600"] i {
+  transform: scale(1.1);
+  transition: transform 0.2s ease;
+}
+
+/* Smooth transitions pour tous les éléments interactifs */
+button, a {
+  transition: all 0.2s ease-in-out;
+}
+
+/* Amélioration du hover sur les cartes */
+.bg-white.rounded-xl:hover {
+  transform: translateY(-2px);
+}
+
+/* Style pour la bottom navigation active */
+.flex-col.items-center.justify-center.text-blue-600 {
+  position: relative;
+}
+
+.flex-col.items-center.justify-center.text-blue-600::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  background-color: #2563eb;
+  border-radius: 50%;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .min-h-screen {
+    padding-bottom: 4rem; /* Espace pour la bottom nav */
+  }
+}
+
+/* Animation pulse pour le badge */
+.animate-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}

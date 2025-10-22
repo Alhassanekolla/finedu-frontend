@@ -1,0 +1,144 @@
+<div class="min-h-screen bg-gray-50">
+  <app-header></app-header>
+  <app-mobile-header></app-mobile-header>
+  <app-bottom-nav></app-bottom-nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Header avec stats globales -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">Ma Progression</h1>
+      <p class="text-gray-600">Suivez votre évolution dans l'apprentissage</p>
+
+      <!-- Stats Globales -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+        <div class="stats-card">
+          <div class="flex items-center justify-between">
+            <div class="stats-icon bg-blue-100 text-blue-600">
+              <i class="fas fa-trophy"></i>
+            </div>
+            <span class="text-2xl font-bold text-gray-900">85%</span>
+          </div>
+          <h3 class="text-gray-600 font-medium mt-2">Progression Globale</h3>
+          <div class="stats-progress bg-blue-100/20 mt-3">
+            <div class="stats-progress-fill bg-blue-600" style="width: 85%"></div>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <div class="flex items-center justify-between">
+            <div class="stats-icon bg-green-100 text-green-600">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <span class="text-2xl font-bold text-gray-900">12/15</span>
+          </div>
+          <h3 class="text-gray-600 font-medium mt-2">Cours Complétés</h3>
+          <div class="stats-progress bg-green-100/20 mt-3">
+            <div class="stats-progress-fill bg-green-600" style="width: 80%"></div>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <div class="flex items-center justify-between">
+            <div class="stats-icon bg-purple-100 text-purple-600">
+              <i class="fas fa-clock"></i>
+            </div>
+            <span class="text-2xl font-bold text-gray-900">18h</span>
+          </div>
+          <h3 class="text-gray-600 font-medium mt-2">Temps d'étude</h3>
+          <div class="stats-progress bg-purple-100/20 mt-3">
+            <div class="stats-progress-fill bg-purple-600" style="width: 60%"></div>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <div class="flex items-center justify-between">
+            <div class="stats-icon bg-yellow-100 text-yellow-600">
+              <i class="fas fa-star"></i>
+            </div>
+            <span class="text-2xl font-bold text-gray-900">24</span>
+          </div>
+          <h3 class="text-gray-600 font-medium mt-2">Badges Obtenus</h3>
+          <div class="stats-progress bg-yellow-100/20 mt-3">
+            <div class="stats-progress-fill bg-yellow-600" style="width: 75%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphique de progression -->
+    <section class="dashboard-section mb-8">
+      <div class="section-header">
+        <i class="fas fa-chart-line text-blue-600"></i>
+        <h2>Évolution Hebdomadaire</h2>
+      </div>
+      <div class="h-64 bg-gray-50 rounded-xl flex items-end justify-between p-4">
+        <div *ngFor="let day of weeklyProgress" class="flex flex-col items-center">
+          <div class="text-xs text-gray-500 mb-2">{{day.day}}</div>
+          <div
+            class="w-8 bg-blue-500 rounded-t-lg transition-all duration-500 hover:bg-blue-600"
+            [style.height.px]="day.progress * 2">
+          </div>
+          <div class="text-xs text-gray-600 mt-1">{{day.progress}}%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Progression par catégorie -->
+    <section class="dashboard-section mb-8">
+      <div class="section-header">
+        <i class="fas fa-layer-group text-green-600"></i>
+        <h2>Progression par Catégorie</h2>
+      </div>
+      <div class="space-y-6">
+        <div *ngFor="let category of categoriesProgress" class="category-progress">
+          <div class="flex justify-between items-center mb-3">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-lg flex items-center justify-center"
+                   [class]="getCategoryColor(category.name)">
+                <i [class]="category.icon"></i>
+              </div>
+              <div>
+                <h3 class="font-semibold text-gray-900">{{category.name}}</h3>
+                <p class="text-sm text-gray-600">{{category.completed}}/{{category.total}} cours</p>
+              </div>
+            </div>
+            <span class="text-lg font-bold text-gray-900">{{category.percentage}}%</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-3">
+            <div class="h-3 rounded-full transition-all duration-1000"
+                 [class]="getProgressColor(category.percentage)"
+                 [style.width.%]="category.percentage">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Badges et Récompenses -->
+    <section class="dashboard-section">
+      <div class="section-header">
+        <i class="fas fa-award text-yellow-500"></i>
+        <h2>Mes Badges</h2>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
+        <div *ngFor="let badge of allBadges"
+             class="badge-card text-center"
+             [class.opacity-50]="!badge.earned">
+          <div class="badge-icon mx-auto mb-3"
+               [class]="badge.earned ? getBadgeColorClass(badge.color) : 'bg-gray-200 text-gray-400'">
+            <i [class]="badge.icon"></i>
+          </div>
+          <h3 class="font-semibold text-gray-900 text-sm mb-1">{{badge.title}}</h3>
+          <p class="text-xs text-gray-600">{{badge.description}}</p>
+          <div *ngIf="badge.earned" class="text-xs text-green-600 font-semibold mt-2">
+            <i class="fas fa-check mr-1"></i>Obtenu
+          </div>
+          <div *ngIf="!badge.earned" class="text-xs text-gray-500 mt-2">
+            En progression
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

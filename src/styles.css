@@ -1,0 +1,117 @@
+/* Import FontAwesome */
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+
+/* Import Tailwind */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-20px); }
+}
+
+/* Custom components */
+.glass-effect {
+  backdrop-filter: blur(16px) saturate(180%);
+  background-color: rgba(255, 255, 255, 0.75);
+}
+
+.gradient-bg {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+/* Smooth transitions */
+* {
+  transition: all 0.3s ease;
+}
+
+
+
+/* Navigation responsive */
+.nav-link {
+  @apply flex items-center text-gray-700 hover:text-blue-600 font-medium transition-all duration-300 relative py-2 px-3 rounded-lg hover:bg-blue-50;
+}
+
+.nav-link-active {
+  @apply text-blue-600 bg-blue-50;
+}
+
+.nav-underline {
+  @apply absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full;
+}
+
+.nav-link-active .nav-underline {
+  @apply w-full;
+}
+
+/* Cartes responsives */
+.stats-card {
+  @apply bg-white rounded-xl lg:rounded-2xl p-4 lg:p-6 shadow-lg border border-gray-200 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1;
+}
+
+.stats-icon {
+  @apply w-10 h-10 lg:w-12 lg:h-12 rounded-lg lg:rounded-xl flex items-center justify-center text-lg lg:text-xl;
+}
+
+.stats-progress {
+  @apply w-full h-1.5 lg:h-2 rounded-full mt-2 lg:mt-3;
+}
+
+.stats-progress-fill {
+  @apply h-1.5 lg:h-2 rounded-full transition-all duration-500;
+}
+
+/* Sections dashboard */
+.dashboard-section {
+  @apply bg-white rounded-xl lg:rounded-2xl p-4 lg:p-6 shadow-lg border border-gray-200;
+}
+
+.section-header {
+  @apply flex items-center space-x-2 lg:space-x-3 mb-4 lg:mb-6;
+}
+
+.section-header i {
+  @apply text-xl lg:text-2xl;
+}
+
+.section-header h2 {
+  @apply text-lg lg:text-xl font-bold text-gray-900;
+}
+
+/* Utilitaires responsive */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mobile first adjustments */
+@media (max-width: 1024px) {
+  .course-content h3 {
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .course-content p {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+}
+
+/* Couleurs dynamiques */
+.bg-blue-100 { background: rgba(59, 130, 246, 0.1); }
+.bg-green-100 { background: rgba(34, 197, 94, 0.1); }
+.bg-yellow-100 { background: rgba(234, 179, 8, 0.1); }
+.bg-purple-100 { background: rgba(168, 85, 247, 0.1); }

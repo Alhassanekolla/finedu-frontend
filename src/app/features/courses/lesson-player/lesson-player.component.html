@@ -1,0 +1,329 @@
+<!-- courses/lesson-player/lesson-player.component.html - VERSION CORRIGÉE -->
+<div class="min-h-screen bg-white">
+  <!-- Header Simple -->
+  <div class="bg-blue-600 text-white p-4 shadow-lg">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <button
+        (click)="router.navigate(['/app/course', courseId])"
+        class="flex items-center text-white text-lg font-bold">
+        <i class="fas fa-arrow-left mr-2 text-xl"></i>
+        RETOUR AU COURS
+      </button>
+
+      <div class="text-center">
+        <div class="text-sm">LEÇON {{ currentLessonIndex + 1 }} SUR {{ totalLessons }}</div>
+        <div class="text-lg font-bold">{{ lesson?.course_title }}</div>
+      </div>
+
+      <div class="w-20"></div>
+    </div>
+  </div>
+
+  <main class="max-w-4xl mx-auto px-4 py-6">
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="flex flex-col items-center justify-center py-20">
+      <div class="animate-spin rounded-full h-16 w-16 border-b-4 border-blue-600 mb-4"></div>
+      <div class="text-gray-600 text-lg">Chargement de votre leçon...</div>
+    </div>
+
+    <!-- Contenu Principal -->
+    <div *ngIf="!isLoading && lesson" class="space-y-6">
+
+      <!-- Titre et Statut -->
+      <div class="bg-blue-50 rounded-2xl p-6 text-center border-2 border-blue-200">
+        <h1 class="text-2xl lg:text-3xl font-bold text-blue-800 mb-2">{{ lesson.title }}</h1>
+        <div class="text-blue-600 text-lg mb-3">
+          <i class="fas fa-clock mr-2"></i>{{ lesson.duration_minutes }} minutes
+        </div>
+
+        <!-- Indicateur de statut -->
+        <div *ngIf="lesson.is_completed" class="inline-block bg-green-100 text-green-800 px-4 py-2 rounded-full font-semibold">
+          <i class="fas fa-check mr-2"></i>Terminée
+        </div>
+        <div *ngIf="!lesson.is_completed && hasQuizzes" class="inline-block bg-orange-100 text-orange-800 px-4 py-2 rounded-full font-semibold">
+          <i class="fas fa-question-circle mr-2"></i>{{ totalQuizzes }} question(s)
+        </div>
+      </div>
+
+      <!-- Barre de Progression du Cours -->
+        <div class="bg-gray-100 rounded-xl p-4">
+          <div class="flex justify-between text-sm text-gray-700 mb-2">
+            <span>Progression du cours</span>
+            <span class="font-bold">{{ getProgressPercentage() }}%</span>
+          </div>
+          <div class="w-full bg-gray-300 rounded-full h-4">
+            <div
+              class="bg-green-500 h-4 rounded-full transition-all duration-500"
+              [style.width.%]="getProgressPercentage()">
+            </div>
+          </div>
+          <div class="text-xs text-gray-500 mt-1 text-center">
+            {{ getCompletedLessonsCount() }} sur {{ totalLessons }} leçons terminées
+          </div>
+        </div>
+
+      <!-- Lecteur Vidéo -->
+      <div class="bg-black rounded-2xl overflow-hidden shadow-2xl">
+        <div *ngIf="isVideoLoading" class="flex items-center justify-center h-64 bg-gray-800">
+          <div class="text-white text-center">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-white mx-auto mb-4"></div>
+            <div>Chargement de la vidéo...</div>
+          </div>
+        </div>
+
+        <iframe
+          *ngIf="videoUrl && !isVideoLoading"
+          [src]="videoUrl"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          class="w-full h-64 lg:h-96"
+          (load)="onVideoLoad()"
+          (error)="onVideoError()">
+        </iframe>
+
+        <div *ngIf="!videoUrl && !isVideoLoading" class="flex items-center justify-center h-64 bg-gray-800 text-white">
+          <div class="text-center">
+            <i class="fas fa-video text-4xl mb-4 text-gray-400"></i>
+            <p class="text-lg">Pas de vidéo pour cette leçon</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenu Éducatif -->
+      <div class="bg-white rounded-2xl p-6 border-2 border-gray-200">
+        <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+          <i class="fas fa-book mr-3 text-blue-600"></i>
+          CE QU'IL FAUT RETENIR
+        </h2>
+        <div class="text-gray-700 text-lg leading-relaxed bg-yellow-50 p-4 rounded-lg">
+          {{ lesson.content }}
+        </div>
+      </div>
+
+      <!-- Actions Principales -->
+      <div class="flex flex-col gap-4">
+
+        <!-- Navigation -->
+        <div class="flex gap-4">
+          <!-- Bouton Précédent -->
+          <button
+            *ngIf="!isFirstLesson()"
+            (click)="goToPreviousLesson()"
+            class="flex-1 bg-gray-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-gray-700 transition-colors flex items-center justify-center">
+            <i class="fas fa-arrow-left mr-3 text-xl"></i>
+            PRÉCÉDENT
+          </button>
+
+          <!-- Bouton Principal Dynamique -->
+          <button
+            *ngIf="!lesson.is_completed && !showQuizSection && !showResults"
+            (click)="showQuiz()"
+            class="flex-1 bg-green-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-green-700 transition-colors flex items-center justify-center">
+            <i class="fas fa-play mr-3 text-xl"></i>
+            {{ hasQuizzes ? 'COMMENCER LE QUIZ' : 'MARQUER COMME TERMINÉ' }}
+          </button>
+
+          <!-- Bouton Suivant -->
+          <button
+            *ngIf="lesson.is_completed || showResults"
+            (click)="goToNextLesson()"
+            class="flex-1 bg-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition-colors flex items-center justify-center">
+            <i class="fas fa-arrow-right mr-3 text-xl"></i>
+            {{ isLastLesson() ? 'TERMINER LE COURS' : 'LEÇON SUIVANTE' }}
+          </button>
+        </div>
+
+        <!-- Instructions -->
+        <div *ngIf="!lesson.is_completed && !showQuizSection && !showResults"
+             class="text-center text-gray-600 text-sm">
+          <i class="fas fa-info-circle mr-2"></i>
+          {{ hasQuizzes ? 'Regardez la vidéo puis faites le quiz pour terminer la leçon' : 'Cliquez pour marquer cette leçon comme terminée' }}
+        </div>
+      </div>
+
+      <!-- SECTION QUIZ -->
+      <div *ngIf="showQuizSection && !showResults" class="bg-white rounded-2xl p-6 border-2 border-blue-100 shadow-lg">
+
+        <!-- En-tête Quiz -->
+        <div class="text-center mb-6">
+          <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <i class="fas fa-brain text-3xl"></i>
+          </div>
+          <h2 class="text-2xl font-bold text-gray-800 mb-2">Quiz de la leçon</h2>
+          <div class="flex justify-center items-center space-x-4 text-sm text-gray-600">
+            <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full">
+              <i class="fas fa-list-ol mr-1"></i>
+              Question {{ quizState.currentQuizIndex + 1 }}/{{ totalQuizzes }}
+            </span>
+            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full">
+              <i class="fas fa-star mr-1"></i>
+              {{ currentQuiz?.points }} points
+            </span>
+          </div>
+        </div>
+
+        <!-- Question -->
+        <div class="bg-blue-50 rounded-xl p-6 mb-6 border-2 border-blue-200">
+          <h3 class="text-lg font-semibold text-blue-800 mb-2 flex items-center">
+            <i class="fas fa-question-circle mr-2"></i>
+            Question :
+          </h3>
+          <p class="text-xl text-gray-800 font-medium leading-relaxed">
+            {{ currentQuiz?.question }}
+          </p>
+        </div>
+
+        <!-- Options de réponse -->
+        <div class="space-y-4 mb-6">
+          <div *ngFor="let option of ['A', 'B', 'C']" class="relative">
+            <button
+              (click)="selectAnswer(option)"
+              [disabled]="quizState.isSubmitted"
+              class="w-full p-5 rounded-xl border-2 text-left transition-all duration-200 flex items-start group"
+              [class.border-blue-500]="quizState.selectedAnswer === option && !quizState.isSubmitted"
+              [class.bg-blue-50]="quizState.selectedAnswer === option && !quizState.isSubmitted"
+              [class.border-green-500]="quizState.isSubmitted && quizState.isCorrect && quizState.selectedAnswer === option"
+              [class.bg-green-50]="quizState.isSubmitted && quizState.isCorrect && quizState.selectedAnswer === option"
+              [class.border-red-500]="quizState.isSubmitted && !quizState.isCorrect && quizState.selectedAnswer === option"
+              [class.bg-red-50]="quizState.isSubmitted && !quizState.isCorrect && quizState.selectedAnswer === option"
+              [class.border-gray-300]="quizState.selectedAnswer !== option"
+              [class.bg-white]="quizState.selectedAnswer !== option"
+              [class.hover:border-blue-400]="!quizState.isSubmitted && quizState.selectedAnswer !== option">
+
+              <!-- Indicateur d'option -->
+              <div class="flex-shrink-0 w-10 h-10 rounded-full border-2 flex items-center justify-center mr-4 font-bold text-lg mt-1"
+                   [class.border-blue-500]="quizState.selectedAnswer === option && !quizState.isSubmitted"
+                   [class.bg-blue-500]="quizState.selectedAnswer === option && !quizState.isSubmitted"
+                   [class.text-white]="quizState.selectedAnswer === option && !quizState.isSubmitted"
+                   [class.border-green-500]="quizState.isSubmitted && quizState.isCorrect && quizState.selectedAnswer === option"
+                   [class.bg-green-500]="quizState.isSubmitted && quizState.isCorrect && quizState.selectedAnswer === option"
+                   [class.border-red-500]="quizState.isSubmitted && !quizState.isCorrect && quizState.selectedAnswer === option"
+                   [class.bg-red-500]="quizState.isSubmitted && !quizState.isCorrect && quizState.selectedAnswer === option"
+                   [class.border-gray-400]="quizState.selectedAnswer !== option"
+                   [class.text-gray-600]="quizState.selectedAnswer !== option">
+                {{ option }}
+              </div>
+
+              <!-- Texte de l'option -->
+              <div class="flex-1">
+                <span class="text-lg text-gray-800 font-medium">{{ getQuizOption(option) }}</span>
+              </div>
+
+              <!-- Icônes de statut -->
+              <div class="flex-shrink-0 ml-4">
+                <i *ngIf="quizState.isSubmitted && quizState.isCorrect && quizState.selectedAnswer === option"
+                   class="fas fa-check-circle text-2xl text-green-500"></i>
+                <i *ngIf="quizState.isSubmitted && !quizState.isCorrect && quizState.selectedAnswer === option"
+                   class="fas fa-times-circle text-2xl text-red-500"></i>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Actions Quiz -->
+        <div class="flex flex-col gap-4">
+          <!-- Bouton Valider -->
+          <button
+            *ngIf="!quizState.isSubmitted"
+            (click)="submitQuiz()"
+            [disabled]="!quizState.selectedAnswer"
+            class="bg-gradient-to-r from-green-500 to-green-600 text-white py-4 rounded-xl font-bold text-lg hover:from-green-600 hover:to-green-700 transition-all duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center">
+            <i class="fas fa-paper-plane mr-3 text-xl"></i>
+            VALIDER MA RÉPONSE
+          </button>
+
+          <!-- Bouton Voir Explication -->
+          <button
+            *ngIf="quizState.isSubmitted && !quizState.isCorrect && !quizState.showExplanation"
+            (click)="showExplanation()"
+            class="bg-gradient-to-r from-blue-500 to-blue-600 text-white py-4 rounded-xl font-bold text-lg hover:from-blue-600 hover:to-blue-700 transition-all duration-200 shadow-lg flex items-center justify-center">
+            <i class="fas fa-lightbulb mr-3 text-xl"></i>
+            COMPRENDRE LA RÉPONSE
+          </button>
+
+          <!-- Bouton Question Suivante -->
+          <button
+            *ngIf="quizState.isSubmitted"
+            (click)="nextQuiz()"
+            class="bg-gradient-to-r from-orange-500 to-orange-600 text-white py-4 rounded-xl font-bold text-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-lg flex items-center justify-center">
+            <i class="fas fa-arrow-right mr-3 text-xl"></i>
+            {{ hasNextQuiz ? 'QUESTION SUIVANTE' : 'TERMINER LE QUIZ' }}
+          </button>
+        </div>
+
+        <!-- Feedback Immédiat -->
+        <div *ngIf="quizState.isSubmitted"
+             class="mt-6 p-4 rounded-xl text-center text-lg font-bold"
+             [class.bg-green-100]="quizState.isCorrect"
+             [class.text-green-800]="quizState.isCorrect"
+             [class.bg-red-100]="!quizState.isCorrect"
+             [class.text-red-800]="!quizState.isCorrect">
+          <div class="flex items-center justify-center">
+            <i [class]="quizState.isCorrect ? 'fas fa-check-circle text-3xl mr-3' : 'fas fa-times-circle text-3xl mr-3'"></i>
+            <span class="text-2xl">
+              {{ quizState.isCorrect ? 'BRAVO ! 🎉' : 'DOMMAGE ! 💡' }}
+            </span>
+          </div>
+          <div *ngIf="quizState.isCorrect" class="text-sm mt-2 font-normal">
+            Vous gagnez <strong>{{ currentQuiz?.points }} points</strong> !
+          </div>
+        </div>
+
+        <!-- Explication -->
+        <div *ngIf="quizState.showExplanation && currentQuiz?.explanation"
+             class="mt-6 p-5 bg-yellow-50 border-2 border-yellow-300 rounded-xl">
+          <h3 class="font-bold text-yellow-800 mb-3 flex items-center text-lg">
+            <i class="fas fa-graduation-cap mr-2"></i>
+            POUR COMPRENDRE :
+          </h3>
+          <p class="text-yellow-700 text-lg leading-relaxed">{{ currentQuiz?.explanation }}</p>
+        </div>
+      </div>
+
+      <!-- RÉSULTATS FINAUX -->
+      <div *ngIf="showResults" class="bg-gradient-to-r from-green-500 to-blue-500 rounded-2xl p-8 text-white text-center">
+        <div class="bg-white rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-4">
+          <i class="fas fa-trophy text-4xl text-yellow-500"></i>
+        </div>
+
+        <h2 class="text-3xl font-bold mb-4">FÉLICITATIONS ! 🎉</h2>
+
+        <div class="text-4xl font-bold mb-2">{{ quizState.totalScore }} points</div>
+        <div class="text-xl mb-6">sur {{ quizState.maxScore }} possibles</div>
+
+        <div class="bg-white bg-opacity-20 rounded-xl p-4 mb-6">
+          <div class="text-2xl font-bold mb-2">{{ getScorePercentage() }}%</div>
+          <div class="text-sm">DE RÉUSSITE</div>
+        </div>
+
+        <button
+          (click)="goToNextLesson()"
+          class="bg-white text-blue-600 py-4 px-8 rounded-xl font-bold text-lg hover:bg-gray-100 transition-colors">
+          <i class="fas fa-arrow-right mr-2"></i>
+          {{ isLastLesson() ? 'TERMINER LE COURS' : 'LEÇON SUIVANTE' }}
+        </button>
+      </div>
+
+      <!-- Indicateur Temps -->
+      <div *ngIf="!isLoading && lesson" class="text-center text-gray-500 text-sm">
+        <i class="fas fa-clock mr-2"></i>
+        Temps passé sur cette leçon : {{ timeSpent }} secondes
+      </div>
+    </div>
+
+    <!-- Erreur -->
+    <div *ngIf="!isLoading && !lesson" class="text-center py-12">
+      <i class="fas fa-exclamation-triangle text-6xl text-gray-400 mb-4"></i>
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">Leçon non trouvée</h2>
+      <p class="text-gray-600 mb-6">Cette leçon n'existe pas ou a été supprimée.</p>
+      <button
+        (click)="router.navigate(['/app/courses'])"
+        class="bg-blue-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-700 transition-colors">
+        <i class="fas fa-home mr-2"></i>
+        RETOUR AUX COURS
+      </button>
+    </div>
+  </main>
+</div>

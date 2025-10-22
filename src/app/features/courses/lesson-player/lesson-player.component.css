@@ -1,0 +1,218 @@
+/* lesson-player.component.css - DESIGN RESPONSIVE COMPLET */
+:host {
+  display: block;
+}
+
+/* === BREAKPOINTS MOBILE FIRST === */
+
+/* Mobile (≤ 640px) */
+@media (max-width: 640px) {
+  .text-3xl { font-size: 1.5rem; }
+  .text-2xl { font-size: 1.25rem; }
+  .text-xl { font-size: 1.125rem; }
+  .text-lg { font-size: 1rem; }
+  .text-base { font-size: 0.875rem; }
+  .text-sm { font-size: 0.75rem; }
+  .text-xs { font-size: 0.625rem; }
+}
+
+/* Tablette (641px - 1024px) */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .text-3xl { font-size: 1.75rem; }
+  .text-2xl { font-size: 1.5rem; }
+  .text-xl { font-size: 1.25rem; }
+}
+
+/* Desktop (≥ 1025px) */
+@media (min-width: 1025px) {
+  .text-3xl { font-size: 2rem; }
+  .text-2xl { font-size: 1.75rem; }
+  .text-xl { font-size: 1.5rem; }
+}
+
+/* === ANIMATIONS OPTIMISÉES === */
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-bounce {
+  animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* === TRANSITIONS OPTIMISÉES === */
+.transition-all {
+  transition: all 0.2s ease;
+}
+
+.transition-colors {
+  transition: background-color 0.2s ease;
+}
+
+/* === STYLES MOBILE SPÉCIFIQUES === */
+.mobile-touch {
+  min-height: 44px; /* Taille tactile minimum iOS */
+  min-width: 44px;
+}
+
+.mobile-action-button {
+  min-height: 48px;
+  touch-action: manipulation; /* Améliore la réactivité tactile */
+}
+
+/* Container vidéo responsive */
+.video-container {
+  position: relative;
+  width: 100%;
+}
+
+.video-iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Aspect ratio pour vidéo */
+.video-container::before {
+  content: "";
+  display: block;
+  padding-top: 56.25%; /* Ratio 16:9 */
+}
+
+/* === AMÉLIORATIONS TYPOGRAPHIE === */
+.leading-relaxed {
+  line-height: 1.6;
+}
+
+.leading-tight {
+  line-height: 1.25;
+}
+
+/* Break words pour les longs textes */
+.break-words {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+/* === OMBRES ET EFFETS === */
+.shadow-lg {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.shadow-xl {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.shadow-2xl {
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.2);
+}
+
+/* Effet hover desktop seulement */
+@media (hover: hover) and (pointer: fine) {
+  .hover\:border-blue-400:hover {
+    border-color: #60a5fa;
+  }
+
+  .hover\:from-green-600:hover {
+    --tw-gradient-from: #059669;
+    --tw-gradient-to: rgba(5, 150, 105, 0);
+    --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+  }
+
+  .hover\:to-green-700:hover {
+    --tw-gradient-to: #047857;
+  }
+}
+
+/* Support tactile (désactive certains hovers) */
+@media (hover: none) and (pointer: coarse) {
+  .hover\:shadow-xl:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* === PERFORMANCE MOBILE === */
+@media (prefers-reduced-motion: reduce) {
+  .transition-all,
+  .transition-colors,
+  .animate-spin,
+  .animate-bounce {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}
+
+/* === ACCESSIBILITÉ === */
+/* Focus visible pour navigation clavier */
+button:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* Contraste des couleurs amélioré */
+.text-gray-700 {
+  color: #374151;
+}
+
+.text-gray-600 {
+  color: #4b5563;
+}
+
+/* === SUPPORT DARK MODE BASIQUE === */
+@media (prefers-color-scheme: dark) {
+  .bg-gray-50 {
+    background-color: #111827;
+  }
+
+  .bg-white {
+    background-color: #1f2937;
+  }
+
+  .text-gray-900 {
+    color: #f9fafb;
+  }
+
+  .text-gray-700 {
+    color: #d1d5db;
+  }
+
+  .border-gray-200 {
+    border-color: #374151;
+  }
+}
+
+/* === CORRECTIONS SPÉCIFIQUES === */
+/* Empêche le zoom sur iOS */
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px; /* Empêche le zoom automatique sur iOS */
+  }
+}
+
+/* Améliore le scrolling sur mobile */
+.scroll-smooth {
+  scroll-behavior: smooth;
+}
+
+/* Cache la scrollbar tout en gardant le scroll */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}

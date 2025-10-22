@@ -1,0 +1,222 @@
+<div class="min-h-screen bg-gray-50">
+  <app-header></app-header>
+  <app-mobile-header></app-mobile-header>
+  <app-bottom-nav></app-bottom-nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl font-bold text-gray-900 mb-2">Quiz et Évaluations</h1>
+      <p class="text-gray-600">Testez vos connaissances et progressez</p>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="isLoading" class="flex justify-center items-center py-12">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div *ngIf="!isLoading">
+      <!-- Stats Quiz -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div class="stats-card">
+          <div class="flex items-center justify-between">
+            <div class="stats-icon bg-blue-100 text-blue-600">
+              <i class="fas fa-check-circle"></i>
+            </div>
+            <span class="text-2xl font-bold text-gray-900">{{quizStats.averageScore}}%</span>
+          </div>
+          <h3 class="text-gray-600 font-medium mt-2">Score Moyen</h3>
+          <div class="stats-progress bg-blue-100/20 mt-3">
+            <div class="stats-progress-fill bg-blue-600" [style.width.%]="quizStats.averageScore"></div>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <div class="flex items-center justify-between">
+            <div class="stats-icon bg-green-100 text-green-600">
+              <i class="fas fa-tasks"></i>
+            </div>
+            <span class="text-2xl font-bold text-gray-900">{{quizStats.totalQuizzes}}</span>
+          </div>
+          <h3 class="text-gray-600 font-medium mt-2">Quiz Complétés</h3>
+          <div class="stats-progress bg-green-100/20 mt-3">
+            <div class="stats-progress-fill bg-green-600" [style.width.%]="(quizStats.totalQuizzes / 10) * 100"></div>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <div class="flex items-center justify-between">
+            <div class="stats-icon bg-purple-100 text-purple-600">
+              <i class="fas fa-bolt"></i>
+            </div>
+            <span class="text-2xl font-bold text-gray-900">{{quizStats.personalRecords}}</span>
+          </div>
+          <h3 class="text-gray-600 font-medium mt-2">Records Personnels</h3>
+          <div class="stats-progress bg-purple-100/20 mt-3">
+            <div class="stats-progress-fill bg-purple-600" [style.width.%]="(quizStats.personalRecords / 5) * 100"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz en Cours -->
+      <section class="dashboard-section mb-8">
+        <div class="section-header">
+          <i class="fas fa-play-circle text-blue-600"></i>
+          <h2>Quiz à Continuer</h2>
+        </div>
+
+        <div *ngIf="activeQuizzes.length > 0; else noActiveQuizzes" class="space-y-4">
+          <div *ngFor="let quiz of activeQuizzes; trackBy: trackByQuizId"
+               class="quiz-card bg-gradient-to-r from-blue-50 to-blue-100/50 border-blue-200">
+            <div class="quiz-icon bg-blue-100 text-blue-600">
+              <i [class]="quiz.icon"></i>
+            </div>
+            <div class="quiz-content">
+              <h3>{{quiz.title}}</h3>
+              <p>{{quiz.description}}</p>
+              <div class="quiz-meta">
+                <span class="badge badge-blue">{{quiz.progress}}% complété</span>
+                <span class="text-sm text-gray-500">{{quiz.questionsCompleted}}/{{quiz.totalQuestions}} questions</span>
+              </div>
+            </div>
+            <button (click)="continueQuiz(quiz)" class="quiz-action bg-blue-600 hover:bg-blue-700">
+              Continuer
+            </button>
+          </div>
+        </div>
+
+        <ng-template #noActiveQuizzes>
+          <div class="text-center py-8">
+            <i class="fas fa-check-circle text-gray-400 text-4xl mb-4"></i>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Aucun quiz en cours</h3>
+            <p class="text-gray-600">Commencez un nouveau quiz pour tester vos connaissances</p>
+          </div>
+        </ng-template>
+      </section>
+
+      <!-- Nouveaux Quiz -->
+      <section class="dashboard-section mb-8">
+        <div class="section-header">
+          <i class="fas fa-plus-circle text-green-600"></i>
+          <h2>Nouveaux Quiz Disponibles</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div *ngFor="let quiz of availableQuizzes; trackBy: trackByQuizId" class="quiz-available-card group">
+            <div class="quiz-header bg-gradient-to-br from-green-500 to-green-600 p-6 text-white rounded-t-2xl">
+              <div class="flex items-center justify-between mb-4">
+                <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+                  <i [class]="quiz.icon + ' text-white text-xl'"></i>
+                </div>
+                <span class="px-3 py-1 bg-white/20 backdrop-blur-sm rounded-full text-sm font-semibold">
+                  {{quiz.difficulty}}
+                </span>
+              </div>
+              <h3 class="text-xl font-bold mb-2">{{quiz.title}}</h3>
+              <p class="text-green-100 text-sm">{{quiz.description}}</p>
+            </div>
+
+            <div class="p-6 bg-white rounded-b-2xl">
+              <div class="flex items-center justify-between text-sm text-gray-600 mb-4">
+                <span><i class="fas fa-question-circle mr-2"></i>{{quiz.questions}} questions</span>
+                <span><i class="fas fa-clock mr-2"></i>{{quiz.duration}}</span>
+              </div>
+
+              <div class="space-y-3 mb-4">
+                <div class="flex items-center text-sm text-gray-600">
+                  <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                  Score minimum: {{quiz.passingScore}}%
+                </div>
+                <div class="flex items-center text-sm text-gray-600">
+                  <i class="fas fa-trophy text-yellow-500 mr-2"></i>
+                  {{quiz.points}} points à gagner
+                </div>
+              </div>
+
+              <button
+                (click)="startQuiz(quiz)"
+                class="w-full bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors transform hover:scale-105">
+                Commencer le Quiz
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message si aucun quiz disponible -->
+        <div *ngIf="availableQuizzes.length === 0" class="text-center py-8">
+          <i class="fas fa-graduation-cap text-gray-400 text-4xl mb-4"></i>
+          <h3 class="text-lg font-semibold text-gray-900 mb-2">Aucun nouveau quiz disponible</h3>
+          <p class="text-gray-600">Inscrivez-vous à de nouveaux cours pour découvrir plus de quiz</p>
+        </div>
+      </section>
+
+      <!-- Historique des Quiz -->
+      <section class="dashboard-section">
+        <div class="section-header">
+          <i class="fas fa-history text-purple-600"></i>
+          <h2>Historique des Quiz</h2>
+        </div>
+
+        <div *ngIf="quizHistory.length > 0; else noHistory" class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="text-left py-4 font-semibold text-gray-900">Quiz</th>
+                <th class="text-left py-4 font-semibold text-gray-900">Date</th>
+                <th class="text-left py-4 font-semibold text-gray-900">Score</th>
+                <th class="text-left py-4 font-semibold text-gray-900">Temps</th>
+                <th class="text-left py-4 font-semibold text-gray-900">Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let history of quizHistory; trackBy: trackByHistoryId"
+                  class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="py-4">
+                  <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-lg flex items-center justify-center"
+                         [class]="getQuizColorClass(history.category)">
+                      <i [class]="history.icon"></i>
+                    </div>
+                    <div>
+                      <p class="font-semibold text-gray-900">{{history.title}}</p>
+                      <p class="text-sm text-gray-600">{{history.category}}</p>
+                    </div>
+                  </div>
+                </td>
+                <td class="py-4 text-gray-600">{{history.date}}</td>
+                <td class="py-4">
+                  <span class="font-semibold"
+                        [class.text-green-600]="history.score >= 80"
+                        [class.text-yellow-600]="history.score >= 60 && history.score < 80"
+                        [class.text-red-600]="history.score < 60">
+                    {{history.score}}%
+                  </span>
+                </td>
+                <td class="py-4 text-gray-600">{{history.time}}</td>
+                <td class="py-4">
+                  <span class="px-3 py-1 rounded-full text-sm font-semibold"
+                        [class.bg-green-100]="history.passed"
+                        [class.text-green-800]="history.passed"
+                        [class.bg-red-100]="!history.passed"
+                        [class.text-red-800]="!history.passed">
+                    {{history.passed ? 'Réussi' : 'Échoué'}}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <ng-template #noHistory>
+          <div class="text-center py-8">
+            <i class="fas fa-history text-gray-400 text-4xl mb-4"></i>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Aucun historique de quiz</h3>
+            <p class="text-gray-600">Votre historique de quiz apparaîtra ici après vos premières tentatives</p>
+          </div>
+        </ng-template>
+      </section>
+    </div>
+  </main>
+</div>

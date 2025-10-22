@@ -1,0 +1,239 @@
+<!-- courses.component.html - VERSION AVEC 4 ÉLÉMENTS BIEN ALIGNÉS -->
+<div class="min-h-screen bg-gray-50 pb-20">
+  <app-header></app-header>
+  <app-mobile-header></app-mobile-header>
+  <app-bottom-nav></app-bottom-nav>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
+
+    <!-- En-tête mobile optimisé -->
+    <div class="text-center mb-4 sm:mb-8">
+      <h1 class="text-xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">Apprendre la finance</h1>
+      <p class="text-gray-600 text-sm sm:text-lg">Cours simples pour tous</p>
+    </div>
+
+    <!-- Loading State optimisé mobile -->
+    <div *ngIf="isLoading" class="flex justify-center items-center py-12 sm:py-20">
+      <div class="animate-spin rounded-full h-10 sm:h-16 w-10 sm:w-16 border-b-4 border-blue-600"></div>
+    </div>
+
+    <!-- Contenu Principal -->
+    <div *ngIf="!isLoading" class="space-y-4 sm:space-y-8">
+
+      <!-- Onglets MOBILE ULTRA COMPACT -->
+      <div class="bg-white rounded-xl sm:rounded-2xl p-1 shadow-lg border border-gray-200">
+        <div class="flex">
+          <button
+            (click)="setActiveTab('my-courses')"
+            class="flex-1 py-2 sm:py-4 px-2 sm:px-6 rounded-lg sm:rounded-xl text-center font-semibold text-xs sm:text-lg transition-all duration-200"
+            [class.bg-blue-600]="activeTab === 'my-courses'"
+            [class.text-white]="activeTab === 'my-courses'"
+            [class.text-gray-700]="activeTab !== 'my-courses'">
+            <i class="fas fa-play mr-1 sm:mr-2 text-xs"></i>
+            Mes Cours
+            <span *ngIf="myCourses.length > 0" class="ml-1 bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded-full text-xs">
+              {{myCourses.length}}
+            </span>
+          </button>
+
+          <button
+            (click)="setActiveTab('all-courses')"
+            class="flex-1 py-2 sm:py-4 px-2 sm:px-6 rounded-lg sm:rounded-xl text-center font-semibold text-xs sm:text-lg transition-all duration-200"
+            [class.bg-green-600]="activeTab === 'all-courses'"
+            [class.text-white]="activeTab === 'all-courses'"
+            [class.text-gray-700]="activeTab !== 'all-courses'">
+            <i class="fas fa-book mr-1 sm:mr-2 text-xs"></i>
+            Nouveaux
+            <span *ngIf="newCourses.length > 0" class="ml-1 bg-green-100 text-green-600 px-1.5 py-0.5 rounded-full text-xs">
+              {{newCourses.length}}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filtres MOBILE SCROLL HORIZONTAL -->
+      <div class="bg-white rounded-xl sm:rounded-2xl p-3 shadow-lg border border-gray-200">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm sm:text-lg font-semibold text-gray-900">Niveau :</h3>
+          <span class="text-xs text-gray-500 sm:hidden">{{getActiveDifficultyName()}}</span>
+        </div>
+        <div class="flex overflow-x-auto pb-1 scrollbar-hide space-x-2">
+          <button
+            *ngFor="let diff of difficulties"
+            (click)="setActiveDifficulty(diff.id)"
+            class="flex-shrink-0 px-3 py-1.5 rounded-lg font-medium text-xs sm:text-base transition-all duration-200 border"
+            [class.bg-blue-600]="activeDifficulty === diff.id"
+            [class.text-white]="activeDifficulty === diff.id"
+            [class.border-blue-600]="activeDifficulty === diff.id"
+            [class.bg-white]="activeDifficulty !== diff.id"
+            [class.text-gray-700]="activeDifficulty !== diff.id"
+            [class.border-gray-300]="activeDifficulty !== diff.id">
+            {{diff.name}}
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION MES COURS - DESIGN MOBILE COMPACT -->
+      <section *ngIf="activeTab === 'my-courses'">
+
+        <div *ngIf="!hasMyCourses" class="text-center py-8 sm:py-16 bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-200">
+          <i class="fas fa-book-open text-3xl sm:text-6xl text-gray-300 mb-3"></i>
+          <h2 class="text-lg sm:text-2xl font-bold text-gray-900 mb-2">Aucun cours</h2>
+          <p class="text-gray-600 text-xs sm:text-base mb-4 px-4">Commencez un nouveau cours !</p>
+          <button
+            (click)="setActiveTab('all-courses')"
+            class="bg-blue-600 text-white px-5 sm:px-8 py-2.5 sm:py-4 rounded-xl font-bold text-sm sm:text-lg hover:bg-blue-700 transition-colors">
+            <i class="fas fa-search mr-1 sm:mr-2"></i>
+            VOIR LES COURS
+          </button>
+        </div>
+
+        <!-- LISTE COURS MOBILE ULTRA COMPACT -->
+        <div *ngIf="hasMyCourses" class="space-y-3 sm:space-y-6">
+          <h2 class="text-lg sm:text-2xl font-bold text-gray-900 flex items-center">
+            <i class="fas fa-play-circle text-blue-600 mr-2 text-lg sm:text-2xl"></i>
+            Mes cours
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 sm:gap-6">
+            <div *ngFor="let course of myCourses; trackBy: trackByCourseId"
+                 class="bg-white rounded-lg sm:rounded-2xl shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-200">
+
+              <!-- Header coloré très fin -->
+              <div class="h-1 sm:h-4 bg-gradient-to-r from-blue-500 to-purple-600"></div>
+
+              <div class="p-3 sm:p-6">
+                <!-- En-tête SUPER COMPACT -->
+                <div class="flex items-center justify-between mb-2 sm:mb-4">
+                  <div class="flex items-center space-x-2 flex-1 min-w-0">
+                    <div class="w-8 h-8 sm:w-12 sm:h-12 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                      <i [class]="getCourseIcon(course.category.name) + ' text-blue-600 text-sm sm:text-xl'"></i>
+                    </div>
+                    <div class="min-w-0 flex-1">
+                      <h3 class="font-bold text-gray-900 text-sm sm:text-lg truncate">{{course.title}}</h3>
+                      <span class="text-xs text-gray-500 truncate block">{{course.category.name}}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Progression COMPACTE -->
+                <div class="mb-3 sm:mb-6">
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-gray-600">Progression</span>
+                    <span class="font-bold text-blue-600">{{course.progress}}%</span>
+                  </div>
+                  <div class="w-full bg-gray-200 rounded-full h-1.5 sm:h-3">
+                    <div class="bg-green-500 h-1.5 sm:h-3 rounded-full transition-all duration-500"
+                         [style.width.%]="course.progress"></div>
+                  </div>
+                </div>
+
+                  <!-- Dans la section MES COURS - Métriques UNE LIGNE COMPACTE -->
+                  <div class="flex justify-between items-center text-xs text-gray-500 mb-3 sm:mb-6">
+                    <span class="flex items-center">
+                      <i class="fas fa-book-open mr-1"></i>
+                      {{course.total_lessons}} leçons
+                    </span>
+                    <span class="flex items-center">
+                      <i class="fas fa-clock mr-1"></i>
+                      {{course.estimated_duration}}min
+                    </span>
+                    <span class="px-2 py-1 bg-green-100 text-green-800 rounded font-medium">
+                      {{getDifficultyText(course.difficulty)}}
+                    </span>
+                    <!-- NOUVEAU : Langue ajoutée ici -->
+                    <span *ngIf="course.language" class="px-2 py-1 bg-blue-100 text-blue-800 rounded font-medium flex items-center">
+                      <span class="mr-1">{{course.language.flag_emoji}}</span>
+                      {{course.language.name}}
+                    </span>
+                  </div>
+
+
+
+                <!-- Bouton COMPACT -->
+                <button
+                  (click)="continueCourse(course.id)"
+                  class="w-full bg-blue-600 text-white py-2 sm:py-4 rounded-lg sm:rounded-xl font-bold text-sm sm:text-lg hover:bg-blue-700 transition-colors flex items-center justify-center">
+                  <i class="fas fa-play mr-1 sm:mr-3 text-xs"></i>
+                  CONTINUER
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION NOUVEAUX COURS - MOBILE COMPACT -->
+      <section *ngIf="activeTab === 'all-courses'">
+
+        <div *ngIf="!hasNewCourses" class="text-center py-8 sm:py-16 bg-white rounded-xl sm:rounded-2xl shadow-lg border border-gray-200">
+          <i class="fas fa-graduation-cap text-3xl sm:text-6xl text-gray-300 mb-3"></i>
+          <h2 class="text-lg sm:text-2xl font-bold text-gray-900 mb-2">Aucun nouveau cours</h2>
+          <p class="text-gray-600 text-xs sm:text-base px-4">Cours en préparation.</p>
+        </div>
+
+        <!-- GRID MOBILE COMPACT - 1 colonne mobile, 2 desktop -->
+        <div *ngIf="hasNewCourses" class="space-y-3 sm:space-y-6">
+          <h2 class="text-lg sm:text-2xl font-bold text-gray-900 flex items-center">
+            <i class="fas fa-star text-yellow-500 mr-2 text-lg sm:text-2xl"></i>
+            Nouveaux cours
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 sm:gap-6">
+            <div *ngFor="let course of newCourses; trackBy: trackByCourseId"
+                 class="bg-white rounded-lg sm:rounded-2xl shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition-all duration-200 transform hover:sm:-translate-y-1">
+
+              <!-- Header COMPACT -->
+              <div [class]="'h-16 sm:h-32 bg-gradient-to-br ' + getGradientClass(course.category.name) + ' flex items-center justify-center relative'">
+                <i [class]="getCourseIcon(course.category.name) + ' text-white text-lg sm:text-4xl'"></i>
+                <div class="absolute top-1.5 sm:top-3 right-1.5 sm:right-3">
+                  <span class="px-1.5 sm:px-3 py-0.5 sm:py-1 bg-white/20 backdrop-blur-sm text-white text-xs sm:text-sm rounded-full font-semibold">
+                    {{getDifficultyText(course.difficulty)}}
+                  </span>
+                </div>
+              </div>
+
+              <div class="p-3 sm:p-6">
+                <!-- Titre et description COMPACT -->
+                <div class="mb-2 sm:mb-4">
+                  <h3 class="font-bold text-gray-900 text-sm sm:text-xl mb-1 line-clamp-2">{{course.title}}</h3>
+                  <p class="text-gray-600 text-xs sm:text-sm line-clamp-2">{{course.description}}</p>
+                </div>
+
+                   <!-- Dans la section NOUVEAUX COURS - Métriques COMPACTES -->
+              <div class="flex justify-between items-center text-xs text-gray-500 mb-3 sm:mb-6">
+                <span class="flex items-center">
+                  <i class="fas fa-book-open mr-1"></i>
+                  {{course.total_lessons}} leçons
+                </span>
+                <span class="flex items-center">
+                  <i class="fas fa-clock mr-1"></i>
+                  {{course.estimated_duration}}min
+                </span>
+                <span class="px-2 py-1 bg-green-100 text-green-800 rounded font-medium">
+                  {{getDifficultyText(course.difficulty)}}
+                </span>
+                <!-- NOUVEAU : Langue ajoutée ici -->
+                <span *ngIf="course.language" class="px-2 py-1 bg-blue-100 text-blue-800 rounded font-medium flex items-center">
+                  <span class="mr-1">{{course.language.flag_emoji}}</span>
+                  {{course.language.name}}
+                </span>
+              </div>
+
+
+                <!-- Bouton COMPACT -->
+                <button
+                  (click)="startCourse(course.id)"
+                  class="w-full bg-green-600 text-white py-2 sm:py-4 rounded-lg sm:rounded-xl font-bold text-sm sm:text-lg hover:bg-green-700 transition-colors flex items-center justify-center">
+                  <i class="fas fa-play mr-1 sm:mr-3 text-xs"></i>
+                  COMMENCER
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
